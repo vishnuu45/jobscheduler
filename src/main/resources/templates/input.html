@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enter Dataset</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#04050d;--surface:#0b0f1e;--border:#151d35;--accent:#00ffe0;--accent2:#b44dff;--text:#f0f4ff;--muted:#5a6a8a;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;padding:40px 20px;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,224,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,224,.03) 1px,transparent 1px);background-size:80px 80px;pointer-events:none;}
+
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;}
+
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px;}
+.back{color:var(--muted);text-decoration:none;font-size:.88rem;display:flex;align-items:center;gap:6px;transition:color .2s;}
+.back:hover{color:var(--accent);}
+.step{font-family:'Syne',sans-serif;font-size:.65rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent2);background:rgba(180,77,255,.08);border:1px solid rgba(180,77,255,.2);padding:5px 14px;border-radius:20px;}
+
+h1{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:6px;}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:36px;}
+
+.err{background:rgba(255,60,60,.08);border:1px solid rgba(255,60,60,.25);color:#ff8080;padding:14px 18px;border-radius:12px;margin-bottom:22px;font-size:.88rem;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:22px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.card-label{font-family:'Syne',sans-serif;font-size:.65rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+
+.code{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-family:'Courier New',monospace;font-size:.82rem;color:#5eead4;line-height:1.8;}
+
+textarea{
+  width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:12px;color:var(--text);font-family:'Courier New',monospace;
+  font-size:.88rem;padding:18px;resize:vertical;min-height:160px;
+  outline:none;transition:border .25s,box-shadow .25s;
+}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,255,224,.1);}
+textarea::placeholder{color:var(--muted);}
+
+.btn-run{
+  width:100%;margin-top:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#04050d;border:none;padding:17px;
+  border-radius:12px;font-family:'Syne',sans-serif;
+  font-size:1rem;font-weight:700;letter-spacing:.06em;
+  cursor:pointer;transition:all .3s;
+  box-shadow:0 0 30px rgba(0,255,224,.15);
+}
+.btn-run:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(0,255,224,.3);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="/" class="back">← Home</a>
+    <span class="step">Step 1 — Dataset Input</span>
+  </div>
+
+  <h1>Enter Dataset</h1>
+  <p class="sub">Paste your job-shop data below, or leave blank to auto-load the paper's 12×6 dataset.</p>
+
+  <div th:if="${error}" class="err" th:text="${error}"></div>
+
+  <div class="card">
+    <div class="card-label">Format — each line = 1 job · pairs of (machine_id  processing_time)</div>
+    <div class="code">
+      0 45 1 30 2 60 3 25 4 40 5 35<br>
+      1 75 2 55 3 40 0 60 4 30 5 45<br>
+      <span style="color:var(--muted);">... (leave blank for paper's full 12×6 dataset)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Your Dataset</div>
+    <form action="/run" method="post">
+      <textarea name="inputData" placeholder="Paste dataset here — or leave blank to use the paper's 12×6 dataset (Tarigan et al. 2025)"></textarea>
+      <button type="submit" class="btn-run">▶ &nbsp;RUN SCHEDULER</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

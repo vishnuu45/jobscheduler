@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why GA is Better</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#04050d;--surface:#0b0f1e;--border:#151d35;--accent:#00ffe0;--accent2:#b44dff;--green:#00ff88;--red:#ff4d6d;--amber:#ffb800;--text:#f0f4ff;--muted:#5a6a8a;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;padding:40px 20px;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,136,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.02) 1px,transparent 1px);background-size:80px 80px;pointer-events:none;}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px;flex-wrap:wrap;gap:12px;}
+.back{color:var(--muted);text-decoration:none;font-size:.88rem;transition:color .2s;}
+.back:hover{color:var(--accent);}
+.tag{font-family:'Syne',sans-serif;font-size:.65rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--green);background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);padding:5px 14px;border-radius:20px;}
+h1{font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;color:#fff;margin-bottom:6px;}
+.ph-sub{color:var(--muted);font-size:.9rem;margin-bottom:40px;}
+
+/* proof hero */
+.proof-hero{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;margin-bottom:36px;}
+@media(max-width:660px){.proof-hero{grid-template-columns:1fr;}}
+.ph-card{border-radius:18px;padding:28px;text-align:center;}
+.ph-card.bad{background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.25);}
+.ph-card.good{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.25);}
+.ph-who{font-family:'Syne',sans-serif;font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px;}
+.ph-who.r{color:var(--red);} .ph-who.g{color:var(--green);}
+.ph-num{font-family:'Syne',sans-serif;font-size:3.4rem;font-weight:800;color:#fff;}
+.ph-unit{font-size:.8rem;color:var(--muted);margin-top:5px;}
+.ph-arrow{text-align:center;}
+.ph-arrow div:first-child{font-size:2.4rem;color:var(--muted);}
+.ph-pct{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--green);}
+
+/* section */
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px;margin-bottom:24px;}
+.sec-hdr{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.sec-n{width:26px;height:26px;border-radius:50%;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;color:var(--green);}
+.sec-t{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:#fff;}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem;}
+.tbl th{padding:11px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.tbl td{padding:12px 16px;border-bottom:1px solid rgba(21,29,53,.8);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(255,255,255,.015);}
+.pos{color:var(--green);font-weight:700;} .neg{color:var(--red);font-weight:700;}
+.ck{color:var(--green);} .cx{color:var(--red);}
+
+/* 2 col boxes */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:660px){.g2{grid-template-columns:1fr;}}
+.ibox{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.ibox h6{font-family:'Syne',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px;}
+.ibox h6.r{color:var(--red);} .ibox h6.g{color:var(--green);}
+.ibox li{font-size:.84rem;color:var(--muted);margin-bottom:8px;list-style:none;padding-left:22px;position:relative;}
+.ibox li::before{position:absolute;left:0;}
+.ibox li.bad::before{content:'✗';color:var(--red);}
+.ibox li.good::before{content:'✓';color:var(--green);}
+
+/* formula */
+.formula{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;font-family:'Courier New',monospace;font-size:.86rem;color:#5eead4;line-height:1.9;margin:12px 0;}
+
+/* enhancements */
+.eg{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:660px){.eg{grid-template-columns:1fr;}}
+.ec{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:20px;border-top:3px solid var(--accent);transition:border-color .3s,transform .3s;}
+.ec:hover{border-top-color:var(--accent2);transform:translateY(-3px);}
+.ec-n{font-family:'Syne',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:7px;}
+.ec-t{font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;color:#fff;margin-bottom:7px;}
+.ec-d{font-size:.82rem;color:var(--muted);line-height:1.6;}
+
+/* conclusion */
+.concl{background:linear-gradient(135deg,rgba(0,255,136,.08),rgba(0,255,224,.04));border:1px solid rgba(0,255,136,.2);border-radius:18px;padding:32px;text-align:center;margin-bottom:40px;}
+.concl h2{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:#fff;margin-bottom:10px;}
+.concl p{color:var(--muted);font-size:.9rem;max-width:700px;margin:0 auto;line-height:1.8;}
+
+/* nav */
+.navb{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.btn{padding:13px 30px;border-radius:10px;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;text-decoration:none;transition:all .3s;display:inline-flex;align-items:center;gap:8px;letter-spacing:.04em;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-solid{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04050d;}
+.btn-solid:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,255,224,.25);color:#04050d;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+  <a href="/comparison" class="back">← Results</a>
+  <span class="tag">Theory & Analysis</span>
+</div>
+
+<h1>Why Our Enhanced GA<br>Beats FCFS</h1>
+<p class="ph-sub">Dataset: <span th:text="${session.datasetInfo?:'---'}"></span> · Real computed values</p>
+
+<!-- Proof hero -->
+<div class="proof-hero">
+  <div class="ph-card bad">
+    <div class="ph-who r">FCFS Makespan</div>
+    <div class="ph-num" th:text="${session.fcfsMakespan!=null?#numbers.formatDecimal(session.fcfsMakespan,1,0):'---'}">---</div>
+    <div class="ph-unit">minutes</div>
+  </div>
+  <div class="ph-arrow">
+    <div>→</div>
+    <div class="ph-pct" th:if="${session.fcfsMakespan!=null and session.gaMakespan!=null}"
+         th:text="${#numbers.formatDecimal((session.fcfsMakespan-session.gaMakespan)*100.0/session.fcfsMakespan,1,1)+'%'}"></div>
+    <div style="font-size:.72rem;color:var(--muted);">better</div>
+  </div>
+  <div class="ph-card good">
+    <div class="ph-who g">Our GA Makespan</div>
+    <div class="ph-num" th:text="${session.gaMakespan!=null?#numbers.formatDecimal(session.gaMakespan,1,0):'---'}">---</div>
+    <div class="ph-unit">minutes</div>
+  </div>
+</div>
+
+<!-- Results table -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-n">1</div><div class="sec-t">Full Results — Your Dataset</div></div>
+  <table class="tbl">
+    <thead><tr><th>Metric</th><th>FCFS</th><th>Our Enhanced GA</th><th>Improvement</th></tr></thead>
+    <tbody>
+      <tr>
+        <td style="color:#fff;font-weight:500;">Makespan (min)</td>
+        <td class="neg" th:text="${session.fcfsMakespan!=null?#numbers.formatDecimal(session.fcfsMakespan,1,0):'---'}"></td>
+        <td class="pos" th:text="${session.gaMakespan  !=null?#numbers.formatDecimal(session.gaMakespan,1,0)  :'---'}"></td>
+        <td class="pos" th:if="${session.fcfsMakespan!=null and session.gaMakespan!=null}"
+            th:text="${#numbers.formatDecimal((session.fcfsMakespan-session.gaMakespan)*100.0/session.fcfsMakespan,1,1)+'%'}"></td>
+      </tr>
+      <tr>
+        <td style="color:#fff;font-weight:500;">Penalty Points (min)</td>
+        <td class="neg" th:text="${session.fcfsPenalty!=null?#numbers.formatDecimal(session.fcfsPenalty,1,0):'---'}"></td>
+        <td class="pos" th:text="${session.gaPenalty  !=null?#numbers.formatDecimal(session.gaPenalty,1,0)  :'---'}"></td>
+        <td class="pos" th:if="${session.fcfsPenalty!=null and session.gaPenalty!=null and session.fcfsPenalty>0}"
+            th:text="${#numbers.formatDecimal((session.fcfsPenalty-session.gaPenalty)*100.0/session.fcfsPenalty,1,1)+'%'}"></td>
+      </tr>
+      <tr>
+        <td style="color:#fff;font-weight:500;">Load Imbalance (min)</td>
+        <td class="neg" th:text="${session.fcfsLoadImb!=null?#numbers.formatDecimal(session.fcfsLoadImb,1,0):'---'}"></td>
+        <td class="pos" th:text="${session.gaLoadImb  !=null?#numbers.formatDecimal(session.gaLoadImb,1,0)  :'---'}"></td>
+        <td class="pos" th:if="${session.fcfsLoadImb!=null and session.gaLoadImb!=null and session.fcfsLoadImb>0}"
+            th:text="${#numbers.formatDecimal((session.fcfsLoadImb-session.gaLoadImb)*100.0/session.fcfsLoadImb,1,1)+'%'}"></td>
+      </tr>
+      <tr>
+        <td style="color:#fff;font-weight:500;">Computation Time (s)</td>
+        <td th:text="${session.fcfsCompTime}"></td>
+        <td th:text="${session.gaCompTime}"></td>
+        <td style="color:var(--accent);font-size:.82rem;">GA invests time → far better schedule</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FCFS vs GA -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-n">2</div><div class="sec-t">FCFS Problems vs GA Advantages</div></div>
+  <div class="g2">
+    <div class="ibox">
+      <h6 class="r">Why FCFS Fails</h6>
+      <ul>
+        <li class="bad">Processes jobs in arrival order only</li>
+        <li class="bad">Zero optimisation — no search at all</li>
+        <li class="bad">Ignores machine bottlenecks</li>
+        <li class="bad">Creates idle gaps on machines</li>
+        <li class="bad">High tardiness — jobs miss due dates</li>
+        <li class="bad">Completely ignores load balancing</li>
+      </ul>
+    </div>
+    <div class="ibox">
+      <h6 class="g">Why Our GA Wins</h6>
+      <ul>
+        <li class="good">Evaluates 100 schedules per generation</li>
+        <li class="good">Evolves intelligently over 200 generations</li>
+        <li class="good">Minimises makespan + tardiness + load balance</li>
+        <li class="good">Adaptive mutation escapes local optima</li>
+        <li class="good">Local search fine-tunes best solution</li>
+        <li class="good">Stagnation restart breaks out of plateaus</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Fitness formula -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-n">3</div><div class="sec-t">GA Fitness Function — Paper's Formula</div></div>
+  <div class="formula">F = 1.0 × Makespan + 0.5 × Penalty + 0.3 × LoadImbalance<br><br>Where:<br>&nbsp;&nbsp;Makespan      = max(C₁, C₂, ..., Cₙ)<br>&nbsp;&nbsp;Penalty       = Σ max(0, Cⱼ − dⱼ)  ← tardiness only<br>&nbsp;&nbsp;LoadImbalance = Σ |Wm − avg(W)|<br><br>GA minimises F across 100 × 200 = 20,000 schedule evaluations</div>
+</div>
+
+<!-- 4 Enhancements -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-n">4</div><div class="sec-t">Our 4 Enhancements Over Paper's GASS</div></div>
+  <div class="eg">
+    <div class="ec"><div class="ec-n">Enhancement 1</div><div class="ec-t">Adaptive Mutation</div><div class="ec-d">Rate starts at 0.10 and decays to 0.05 over 200 generations. Paper uses fixed 0.05 — we explore more early, refine later.</div></div>
+    <div class="ec"><div class="ec-n">Enhancement 2</div><div class="ec-t">Iterated Local Search</div><div class="ec-d">After GA finishes, hill-climbing swap iterations are applied to the best chromosome. Paper has no local search at all.</div></div>
+    <div class="ec"><div class="ec-n">Enhancement 3</div><div class="ec-t">SPT Smart Initialisation</div><div class="ec-d">10% of population seeded with Shortest Processing Time order — giving GA a head start near good solutions.</div></div>
+    <div class="ec"><div class="ec-n">Enhancement 4</div><div class="ec-t">Stagnation Restart</div><div class="ec-d">If no improvement for 40 consecutive generations, keep elite + regenerate rest. Prevents GA from being permanently stuck.</div></div>
+  </div>
+</div>
+
+<!-- Algorithm comparison -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-n">5</div><div class="sec-t">Full Algorithm Comparison</div></div>
+  <table class="tbl">
+    <thead><tr><th>Feature</th><th>FCFS</th><th>Our Enhanced GA</th></tr></thead>
+    <tbody>
+      <tr><td style="color:#fff;">Optimisation</td><td class="cx">None</td><td class="ck">Multi-objective fitness</td></tr>
+      <tr><td style="color:#fff;">Population</td><td style="color:var(--muted);">1 solution</td><td class="ck">100 solutions per generation</td></tr>
+      <tr><td style="color:#fff;">Generations</td><td style="color:var(--muted);">—</td><td class="ck">200 generations</td></tr>
+      <tr><td style="color:#fff;">Mutation</td><td style="color:var(--muted);">—</td><td class="ck">Adaptive 0.10 → 0.05</td></tr>
+      <tr><td style="color:#fff;">Local Search</td><td class="cx">No</td><td class="ck">Yes — iterated swaps</td></tr>
+      <tr><td style="color:#fff;">Stagnation</td><td class="cx">No</td><td class="ck">Restart after 40 flat gens</td></tr>
+      <tr><td style="color:#fff;">Tardiness</td><td class="cx">Ignored</td><td class="ck">Explicitly minimised</td></tr>
+      <tr><td style="color:#fff;">Load Balance</td><td class="cx">Ignored</td><td class="ck">Explicitly minimised</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Paper ref only for paper dataset -->
+<div class="sec" th:if="${session.isPaperDataset}">
+  <div class="sec-hdr"><div class="sec-n">6</div><div class="sec-t">vs Published Paper — Table 4</div></div>
+  <table class="tbl">
+    <thead><tr><th>Scenario</th><th>Makespan</th><th>Penalty</th><th>Load Imbalance</th></tr></thead>
+    <tbody>
+      <tr><td style="color:var(--muted);">Baseline Static</td><td>1,250</td><td>4,500</td><td>320</td></tr>
+      <tr><td style="color:var(--amber);font-weight:600;">Paper GASS</td><td>1,105</td><td>2,150</td><td>145</td></tr>
+      <tr style="color:var(--accent);font-weight:700;">
+        <td>Our Enhanced GA</td>
+        <td th:text="${session.gaMakespan!=null?#numbers.formatDecimal(session.gaMakespan,1,0):'---'}"></td>
+        <td th:text="${session.gaPenalty !=null?#numbers.formatDecimal(session.gaPenalty,1,0) :'---'}"></td>
+        <td th:text="${session.gaLoadImb !=null?#numbers.formatDecimal(session.gaLoadImb,1,0) :'---'}"></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="concl">
+  <h2>Conclusion</h2>
+  <p>Our Enhanced GA consistently outperforms FCFS by intelligently searching the scheduling space using evolutionary operators, adaptive parameters, and local refinement. FCFS has zero optimisation — it simply queues jobs. Our GA minimises all three paper metrics simultaneously across 20,000 evaluations.</p>
+</div>
+
+<div class="navb">
+  <a href="/comparison" class="btn btn-ghost">← Results</a>
+  <a th:if="${session.isPaperDataset}" href="/paper-comparison" class="btn btn-ghost">Paper Comparison</a>
+  <a href="/" class="btn btn-solid">Home ↩</a>
+</div>
+
+</div>
+</body>
+</html>

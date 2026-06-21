@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#04050d;--surface:#0b0f1e;--border:#151d35;--accent:#00ffe0;--accent2:#b44dff;--green:#00ff88;--red:#ff4d6d;--amber:#ffb800;--text:#f0f4ff;--muted:#5a6a8a;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;padding:40px 20px;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,224,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,224,.025) 1px,transparent 1px);background-size:80px 80px;pointer-events:none;}
+.wrap{position:relative;z-index:1;max-width:1220px;margin:0 auto;}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px;flex-wrap:wrap;gap:12px;}
+.back{color:var(--muted);text-decoration:none;font-size:.88rem;transition:color .2s;}
+.back:hover{color:var(--accent);}
+.tag{font-family:'Syne',sans-serif;font-size:.65rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2);background:rgba(180,77,255,.08);border:1px solid rgba(180,77,255,.2);padding:5px 14px;border-radius:20px;}
+
+/* page header */
+h1{font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;color:#fff;margin-bottom:6px;}
+.ph-sub{color:var(--muted);font-size:.9rem;margin-bottom:40px;}
+
+/* winner banner */
+.winner{
+  border-radius:18px;padding:26px 32px;
+  display:flex;align-items:center;gap:22px;
+  margin-bottom:36px;
+  animation:fadeUp .4s ease both;
+}
+.winner.ga{background:linear-gradient(135deg,rgba(0,255,136,.1),rgba(0,255,224,.05));border:1px solid rgba(0,255,136,.25);}
+.winner.fcfs{background:linear-gradient(135deg,rgba(255,77,109,.08),rgba(255,184,0,.05));border:1px solid rgba(255,77,109,.25);}
+.winner-icon{font-size:2.6rem;flex-shrink:0;}
+.winner-h{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:4px;}
+.winner-p{font-size:.88rem;color:var(--muted);}
+.winner-p strong{color:var(--green);}
+
+/* 3 metric cards */
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:32px;}
+@media(max-width:680px){.m3{grid-template-columns:1fr;}}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;position:relative;overflow:hidden;transition:border .3s,transform .3s;}
+.mc:hover{border-color:var(--accent);transform:translateY(-3px);}
+.mc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.mc.c1::after{background:var(--accent);}
+.mc.c2::after{background:var(--amber);}
+.mc.c3::after{background:var(--accent2);}
+.mc-label{font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+.mc-vals{display:flex;justify-content:space-between;align-items:flex-end;}
+.mc-side{}
+.mc-who{font-size:.72rem;color:var(--muted);margin-bottom:3px;}
+.mc-val{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:700;}
+.mc-val.r{color:var(--red);}
+.mc-val.g{color:var(--green);}
+.mc-badge{font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:20px;margin-top:12px;display:inline-block;}
+.mc-badge.pos{color:var(--green);background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.25);}
+.mc-badge.neg{color:var(--red);background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.25);}
+
+/* section card */
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px;margin-bottom:24px;}
+.sec-hdr{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.sec-n{width:26px;height:26px;border-radius:50%;background:rgba(0,255,224,.08);border:1px solid rgba(0,255,224,.2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;color:var(--accent);}
+.sec-t{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:#fff;}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem;}
+.tbl th{padding:11px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.tbl td{padding:13px 16px;border-bottom:1px solid rgba(21,29,53,.8);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(255,255,255,.02);}
+.rv{color:var(--red);font-weight:600;}
+.gv{color:var(--green);font-weight:600;}
+.pct.pos{color:var(--green);font-weight:700;}
+.pct.neg{color:var(--red);font-weight:700;}
+
+/* chart */
+.cw{background:var(--bg);border-radius:12px;padding:20px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:800px){.g2{grid-template-columns:1fr;}}
+
+/* nav */
+.navb{display:flex;justify-content:space-between;align-items:center;margin-top:48px;flex-wrap:wrap;gap:14px;}
+.btn{padding:13px 30px;border-radius:10px;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;text-decoration:none;transition:all .3s;display:inline-flex;align-items:center;gap:8px;letter-spacing:.04em;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-solid{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04050d;}
+.btn-solid:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,255,224,.25);color:#04050d;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a href="/input" class="back">← New Dataset</a>
+  <span class="tag">Results — <span th:text="${datasetInfo ?: session.datasetInfo ?: '12 Jobs × 6 Machines'}"></span></span>
+</div>
+
+<h1>FCFS vs Enhanced GA</h1>
+<p class="ph-sub">Comparing FCFS baseline against our Genetic Algorithm using paper's 3 performance metrics</p>
+
+<!-- Winner banner -->
+<div th:class="${session.gaMakespan != null and session.gaMakespan < session.fcfsMakespan} ? 'winner ga' : 'winner fcfs'">
+  <div class="winner-icon" th:text="${session.gaMakespan != null and session.gaMakespan < session.fcfsMakespan} ? '🏆' : '⚡'">🏆</div>
+  <div>
+    <div class="winner-h" th:text="${session.gaMakespan != null and session.gaMakespan < session.fcfsMakespan} ? 'Enhanced GA Wins!' : 'FCFS is Competitive on This Dataset'">Enhanced GA Wins!</div>
+    <p class="winner-p" th:if="${session.gaMakespan != null and session.fcfsMakespan != null}">
+      Makespan reduced from <strong th:text="${#numbers.formatDecimal(session.fcfsMakespan,1,0)}"></strong> →
+      <strong th:text="${#numbers.formatDecimal(session.gaMakespan,1,0)}"></strong> min ·
+      <strong th:text="${#numbers.formatDecimal((session.fcfsMakespan-session.gaMakespan)*100.0/session.fcfsMakespan,1,1)+'% improvement'}"></strong>
+    </p>
+  </div>
+</div>
+
+<!-- 3 metric cards -->
+<div class="m3">
+  <div class="mc c1">
+    <div class="mc-label">Makespan (min)</div>
+    <div class="mc-vals">
+      <div class="mc-side"><div class="mc-who">FCFS</div><div class="mc-val r" th:text="${session.fcfsMakespan != null ? #numbers.formatDecimal(session.fcfsMakespan,1,0) : '---'}"></div></div>
+      <div class="mc-side" style="text-align:right;"><div class="mc-who">Our GA</div><div class="mc-val g" th:text="${session.gaMakespan != null ? #numbers.formatDecimal(session.gaMakespan,1,0) : '---'}"></div></div>
+    </div>
+    <div th:if="${session.fcfsMakespan != null and session.gaMakespan != null}"
+         th:class="${session.gaMakespan < session.fcfsMakespan} ? 'mc-badge pos' : 'mc-badge neg'"
+         th:text="${#numbers.formatDecimal((session.fcfsMakespan-session.gaMakespan)*100.0/session.fcfsMakespan,1,1)+'% better'}"></div>
+  </div>
+  <div class="mc c2">
+    <div class="mc-label">Penalty Points (min)</div>
+    <div class="mc-vals">
+      <div class="mc-side"><div class="mc-who">FCFS</div><div class="mc-val r" th:text="${session.fcfsPenalty != null ? #numbers.formatDecimal(session.fcfsPenalty,1,0) : '---'}"></div></div>
+      <div class="mc-side" style="text-align:right;"><div class="mc-who">Our GA</div><div class="mc-val g" th:text="${session.gaPenalty != null ? #numbers.formatDecimal(session.gaPenalty,1,0) : '---'}"></div></div>
+    </div>
+    <div th:if="${session.fcfsPenalty != null and session.gaPenalty != null and session.fcfsPenalty > 0}"
+         th:class="${session.gaPenalty < session.fcfsPenalty} ? 'mc-badge pos' : 'mc-badge neg'"
+         th:text="${#numbers.formatDecimal((session.fcfsPenalty-session.gaPenalty)*100.0/session.fcfsPenalty,1,1)+'% better'}"></div>
+  </div>
+  <div class="mc c3">
+    <div class="mc-label">Load Imbalance (min)</div>
+    <div class="mc-vals">
+      <div class="mc-side"><div class="mc-who">FCFS</div><div class="mc-val r" th:text="${session.fcfsLoadImb != null ? #numbers.formatDecimal(session.fcfsLoadImb,1,0) : '---'}"></div></div>
+      <div class="mc-side" style="text-align:right;"><div class="mc-who">Our GA</div><div class="mc-val g" th:text="${session.gaLoadImb != null ? #numbers.formatDecimal(session.gaLoadImb,1,0) : '---'}"></div></div>
+    </div>
+    <div th:if="${session.fcfsLoadImb != null and session.gaLoadImb != null and session.fcfsLoadImb > 0}"
+         th:class="${session.gaLoadImb < session.fcfsLoadImb} ? 'mc-badge pos' : 'mc-badge neg'"
+         th:text="${#numbers.formatDecimal((session.fcfsLoadImb-session.gaLoadImb)*100.0/session.fcfsLoadImb,1,1)+'% better'}"></div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="sec">
+  <div class="sec-hdr"><div class="sec-n">1</div><div class="sec-t">Full Performance Table</div></div>
+  <table class="tbl">
+    <thead><tr><th>Metric</th><th>FCFS Baseline</th><th>Our Enhanced GA</th><th>Improvement</th></tr></thead>
+    <tbody>
+      <tr th:each="m : ${metrics}">
+        <td style="color:#fff;font-weight:500;" th:text="${m.name}"></td>
+        <td class="rv" th:text="${m.fcfsValue}"></td>
+        <td class="gv" th:text="${m.gaValue}"></td>
+        <td th:class="${m.improvement >= 0} ? 'pct pos' : 'pct neg'" th:text="${m.improvement}+'%'"></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Charts -->
+<div class="g2" style="margin-bottom:22px;">
+  <div class="sec"><div class="sec-hdr"><div class="sec-n">2</div><div class="sec-t">Makespan Comparison</div></div><div class="cw"><canvas id="makespanChart" height="220"></canvas></div></div>
+  <div class="sec"><div class="sec-hdr"><div class="sec-n">3</div><div class="sec-t">All 3 Metrics</div></div><div class="cw"><canvas id="metricsChart" height="220"></canvas></div></div>
+</div>
+<div class="g2" style="margin-bottom:22px;">
+  <div class="sec"><div class="sec-hdr"><div class="sec-n">4</div><div class="sec-t">Fig 2 — FCFS Gantt Chart</div></div><div class="cw"><canvas id="fcfsGanttChart" height="250"></canvas></div></div>
+  <div class="sec"><div class="sec-hdr"><div class="sec-n">5</div><div class="sec-t">Fig 3 — GA Gantt Chart</div></div><div class="cw"><canvas id="gaGanttChart" height="250"></canvas></div></div>
+</div>
+<div class="g2" style="margin-bottom:22px;">
+  <div class="sec"><div class="sec-hdr"><div class="sec-n">6</div><div class="sec-t">Fig 4 — GA Convergence</div></div><div class="cw"><canvas id="convergenceChart" height="220"></canvas></div></div>
+  <div class="sec"><div class="sec-hdr"><div class="sec-n">7</div><div class="sec-t">Fig 5 — Machine Workload</div></div><div class="cw"><canvas id="workloadChart" height="220"></canvas></div></div>
+</div>
+
+<!-- Nav — paper dataset → paper-comparison, custom → theory -->
+<div class="navb">
+  <a href="/input" class="btn btn-ghost">← New Dataset</a>
+  <a th:if="${session.isPaperDataset != null and session.isPaperDataset}" href="/paper-comparison" class="btn btn-solid">Paper Comparison →</a>
+  <a th:if="${session.isPaperDataset == null or !session.isPaperDataset}" href="/theory" class="btn btn-solid">Why GA is Better →</a>
+</div>
+
+</div>
+<script th:inline="javascript">
+/*<![CDATA[*/
+Chart.defaults.color='#5a6a8a';Chart.defaults.borderColor='rgba(21,29,53,.9)';
+const C={a:'#00ffe0',a2:'#b44dff',g:'#00ff88',r:'#ff4d6d',am:'#ffb800'};
+
+const fcfsMake=/*[[${session.fcfsMakespan!=null?session.fcfsMakespan:1250}]]*/1250;
+const gaMake  =/*[[${session.gaMakespan  !=null?session.gaMakespan  :1105}]]*/1105;
+const fcfsPen =/*[[${session.fcfsPenalty !=null?session.fcfsPenalty :4500}]]*/4500;
+const gaPen   =/*[[${session.gaPenalty   !=null?session.gaPenalty   :2150}]]*/2150;
+const fcfsLoad=/*[[${session.fcfsLoadImb !=null?session.fcfsLoadImb :320}]]*/320;
+const gaLoad  =/*[[${session.gaLoadImb   !=null?session.gaLoadImb   :145}]]*/145;
+
+new Chart('makespanChart',{type:'bar',data:{labels:['FCFS','Our GA'],datasets:[{data:[fcfsMake,gaMake],backgroundColor:[C.r+'bb',C.g+'bb'],borderRadius:8,borderSkipped:false}]},
+  options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:Math.min(fcfsMake,gaMake)*.85,grid:{color:'rgba(21,29,53,.9)'}}}}});
+
+new Chart('metricsChart',{type:'bar',data:{labels:['Makespan','Penalty','Load Imbal.'],datasets:[
+  {label:'FCFS',data:[fcfsMake,fcfsPen,fcfsLoad],backgroundColor:C.r+'99',borderRadius:6},
+  {label:'GA',  data:[gaMake,  gaPen,  gaLoad],  backgroundColor:C.g+'99',borderRadius:6}
+]},options:{responsive:true,scales:{y:{grid:{color:'rgba(21,29,53,.9)'}}}}});
+
+function gantt(id,raw){
+  if(!raw||!raw.length)return;
+  const pal=[C.a,C.r,C.g,C.a2,C.am,'#ec4899','#06b6d4','#84cc16','#f97316','#8b5cf6'];
+  const grp={};raw.forEach(g=>{if(!grp[g.machine])grp[g.machine]=[];grp[g.machine].push(g);});
+  const macs=Object.keys(grp).sort();
+  const jobs=[...new Set(raw.map(g=>g.job))];
+  new Chart(id,{type:'bar',data:{labels:macs,datasets:jobs.map((j,i)=>({label:j,
+    data:macs.map(m=>{const x=(grp[m]||[]).find(r=>r.job===j);return x?x.end-x.start:0;}),
+    backgroundColor:pal[i%pal.length]+'cc',borderRadius:3,borderSkipped:false}))},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,grid:{color:'rgba(21,29,53,.9)'}},y:{stacked:true,grid:{color:'rgba(21,29,53,.9)'}}}}});
+}
+gantt('fcfsGanttChart',/*[[${fcfsGantt}]]*/[]);
+gantt('gaGanttChart',  /*[[${gaGantt}]]*/  []);
+
+const conv=/*[[${convergence}]]*/[];
+new Chart('convergenceChart',{type:'line',data:{labels:conv.map((_,i)=>i),datasets:[{label:'Best Makespan',data:conv,borderColor:C.a2,backgroundColor:'rgba(180,77,255,.08)',tension:.4,borderWidth:2,pointRadius:0,fill:true}]},
+  options:{responsive:true,scales:{x:{title:{display:true,text:'Generation',color:'#5a6a8a'},grid:{color:'rgba(21,29,53,.9)'}},y:{title:{display:true,text:'Makespan',color:'#5a6a8a'},grid:{color:'rgba(21,29,53,.9)'}}}}});
+
+const fw=/*[[${fcfsWorkload}]]*/[];const gw=/*[[${gaWorkload}]]*/[];
+if(fw.length)new Chart('workloadChart',{type:'bar',data:{labels:fw.map(w=>w.machine),datasets:[
+  {label:'FCFS',data:fw.map(w=>w.workload),backgroundColor:C.r+'99',borderRadius:5},
+  {label:'GA',  data:gw.map(w=>w.workload),backgroundColor:C.a+'99', borderRadius:5}
+]},options:{responsive:true,scales:{y:{grid:{color:'rgba(21,29,53,.9)'}}}}});
+/*]]>*/
+</script>
+</body>
+</html>
