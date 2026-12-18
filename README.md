@@ -9,6 +9,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-00ffe0?style=for-the-badge&logo=render&logoColor=04050d)](https://jobscheduler-1.onrender.com)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-vishnuu45%2Fjobscheduler-b44dff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vishnuu45/jobscheduler)
 [![Java CI with Maven](https://github.com/vishnuu45/jobscheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/vishnuu45/jobscheduler/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 ![Java 11](https://img.shields.io/badge/Java-11-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring Boot 2.7.18](https://img.shields.io/badge/Spring%20Boot-2.7.18-6DB33F?style=flat-square&logo=springboot&logoColor=white)
@@ -39,6 +40,7 @@
 - [Documentation](#documentation)
 - [Future Enhancements](#future-enhancements)
 - [Contributing & Governance](#contributing--governance)
+- [License](#license)
 - [Author & Project Links](#author--project-links)
 
 ---
@@ -322,7 +324,7 @@ jobscheduler/
 ├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
 ├── Dockerfile
-├── LICENSE                              # License notice & recommendation (pending owner confirmation)
+├── LICENSE                              # MIT License
 ├── mvnw
 ├── mvnw.cmd
 ├── pom.xml
@@ -366,7 +368,14 @@ jobscheduler/
 - **Code of Conduct:** See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **Security Policy:** See [SECURITY.md](SECURITY.md)
 - **Changelog:** See [CHANGELOG.md](CHANGELOG.md)
-- **License:** See [LICENSE](LICENSE) *(open-source license selection pending owner confirmation)*
+
+---
+
+## License
+
+This project's original source code and documentation are licensed under the **MIT License** — see the [LICENSE](LICENSE) file for the full text.
+
+Third-party frameworks, WebJars, and libraries referenced in `pom.xml` or templates (including Spring Boot, Bootstrap, Chart.js, jQuery, and Font Awesome) remain subject to their respective upstream licenses.
 
 ---
 
