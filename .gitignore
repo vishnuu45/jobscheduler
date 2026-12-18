@@ -31,3 +31,20 @@ build/
 
 ### VS Code ###
 .vscode/
+*.code-workspace
+
+### Logs, Temp & OS ###
+*.log
+logs/
+tmp/
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+### Environment & Secrets ###
+.env
+.env.*
+*.pem
+*.key
