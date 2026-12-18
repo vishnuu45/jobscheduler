@@ -1,0 +1,8 @@
+target/
+.git/
+.vscode/
+HELP.md
+*.log
+src/main/fix-files.bat
+src/main/java/com/project/jobscheduler/controller/ai.py
+src/main/java/com/project/jobscheduler/controller/jobscheduler.code-workspace

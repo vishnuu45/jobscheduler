@@ -93,19 +93,6 @@
                     </excludes>
                 </configuration>
             </plugin>
-            <!-- Clean plugin to help with dependency issues -->
-            <plugin>
-                <artifactId>maven-clean-plugin</artifactId>
-                <version>3.3.2</version>
-                <configuration>
-                    <filesets>
-                        <fileset>
-                            <directory>${user.home}/.m2/repository/org/webjars/chartjs</directory>
-                            <followSymlinks>false</followSymlinks>
-                        </fileset>
-                    </filesets>
-                </configuration>
-            </plugin>
         </plugins>
     </build>
     

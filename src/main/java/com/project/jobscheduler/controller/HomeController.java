@@ -10,13 +10,16 @@ import javax.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.project.jobscheduler.model.Job;
+import com.project.jobscheduler.service.ComparisonService;
 import com.project.jobscheduler.service.DatasetLoader;
 import com.project.jobscheduler.service.EnhancedGA;
 import com.project.jobscheduler.service.FCFSScheduler;
@@ -24,10 +27,29 @@ import com.project.jobscheduler.service.FCFSScheduler;
 @Controller
 public class HomeController {
     private static final Logger logger = LoggerFactory.getLogger(HomeController.class);
+
     @Autowired private DatasetLoader datasetLoader;
+    @Autowired private FCFSScheduler fcfsScheduler;
+    @Autowired private EnhancedGA enhancedGA;
+    @Autowired private ComparisonService comparisonService;
 
     @GetMapping("/")      public String index()     { return "index"; }
     @GetMapping("/input") public String inputPage() { return "input"; }
+
+    @GetMapping("/health")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> health() {
+        Map<String, Object> status = new HashMap<>();
+        status.put("status", "UP");
+        status.put("service", "jobscheduler");
+        return ResponseEntity.ok(status);
+    }
+
+    @GetMapping("/api/compare")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> compareApi() {
+        return ResponseEntity.ok(comparisonService.compareAllAlgorithms());
+    }
 
     @PostMapping("/run")
     public String runScheduler(@RequestParam(value="inputData", required=false) String inputData,
@@ -37,7 +59,7 @@ public class HomeController {
 
             // DETECT paper dataset from raw string BEFORE parsing
             boolean isPaper = datasetLoader.isPaperDataset(isCustomInput ? inputData : null);
-            System.out.println(">>> isPaper=" + isPaper + " isCustom=" + isCustomInput);
+            logger.debug("Running scheduler: isPaper={}, isCustom={}", isPaper, isCustomInput);
 
             List<Job> jobs;
             if (isCustomInput) {
@@ -56,8 +78,9 @@ public class HomeController {
                     .flatMap(j -> j.getOperations().stream())
                     .mapToInt(op -> op.getMachineId()).max().orElse(0) + 1;
 
-            Map<String, Object> fcfsResult = new FCFSScheduler().schedule(jobs);
-            Map<String, Object> gaResult   = new EnhancedGA().schedule(jobs);
+            Map<String, Object> fcfsResult = fcfsScheduler.schedule(jobs);
+            Map<String, Object> gaResult   = enhancedGA.schedule(jobs);
+            List<Map<String, Object>> metrics = buildMetrics(fcfsResult, gaResult);
 
             // Store metrics in session
             sess(session, "fcfsMakespan",  fcfsResult, "makespan");
@@ -68,6 +91,7 @@ public class HomeController {
             sess(session, "gaPenalty",     gaResult,   "penalty");
             sess(session, "gaLoadImb",     gaResult,   "loadImbalance");
             sess(session, "gaCompTime",    gaResult,   "computationTime");
+            session.setAttribute("metrics", metrics);
 
             // Chart data
             session.setAttribute("fcfsGantt",       fcfsResult.getOrDefault("ganttData",           new ArrayList<>()));
@@ -83,7 +107,7 @@ public class HomeController {
             session.setAttribute("isPaperDataset", isPaper);
 
             // Model
-            model.addAttribute("metrics",        buildMetrics(fcfsResult, gaResult));
+            model.addAttribute("metrics",        metrics);
             model.addAttribute("fcfsGantt",      fcfsResult.getOrDefault("ganttData",           new ArrayList<>()));
             model.addAttribute("gaGantt",        gaResult.getOrDefault("ganttData",             new ArrayList<>()));
             model.addAttribute("convergence",    gaResult.getOrDefault("convergenceData",       new ArrayList<>()));
@@ -96,9 +120,13 @@ public class HomeController {
 
             return "comparison";
 
+        } catch (IllegalArgumentException e) {
+            logger.warn("Invalid dataset input: {}", e.getMessage());
+            model.addAttribute("error", e.getMessage());
+            return "input";
         } catch (Exception e) {
             logger.error("Scheduler error:", e);
-            model.addAttribute("error", "Error: " + e.getMessage());
+            model.addAttribute("error", "Error running scheduler: " + e.getMessage());
             return "input";
         }
     }
@@ -133,7 +161,24 @@ public class HomeController {
     public String cmp(HttpSession s, Model m) {
         if (s.getAttribute("fcfsMakespan") == null) return "redirect:/input";
         addSess(s, m);
+        m.addAttribute("metrics",      s.getAttribute("metrics"));
+        m.addAttribute("fcfsGantt",    s.getAttribute("fcfsGantt"));
+        m.addAttribute("gaGantt",      s.getAttribute("gaGantt"));
+        m.addAttribute("convergence",  s.getAttribute("convergenceData"));
+        m.addAttribute("fcfsWorkload", s.getAttribute("fcfsWorkload"));
+        m.addAttribute("gaWorkload",   s.getAttribute("gaWorkload"));
         return "comparison";
+    }
+
+    @GetMapping("/gantt")
+    public String gantt(@RequestParam(value = "algo", defaultValue = "ga") String algo,
+                        HttpSession s, Model m) {
+        if (s.getAttribute("fcfsMakespan") == null) return "redirect:/input";
+        boolean isFcfs = "fcfs".equalsIgnoreCase(algo);
+        m.addAttribute("algorithm", isFcfs ? "FCFS" : "Enhanced GA");
+        m.addAttribute("ganttData", s.getAttribute(isFcfs ? "fcfsGantt" : "gaGantt"));
+        addSess(s, m);
+        return "gantt";
     }
 
     @GetMapping("/paper-comparison")

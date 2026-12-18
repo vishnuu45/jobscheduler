@@ -31,13 +31,13 @@ public class ComparisonService {
     public Map<String, Object> compareAllAlgorithms() {
         Map<String, Object> comparison = new HashMap<>();
         
-        // Load dataset
+        // Load LA01 benchmark dataset
         List<Job> jobs = datasetLoader.loadLA01Dataset();
         
         // Run all algorithms
-        ScheduleResult fcfsResult = fcfsScheduler.schedule(jobs);
-        ScheduleResult paperResult = basePaperGA.schedule(jobs);
-        ScheduleResult enhancedResult = enhancedGA.schedule(jobs);
+        ScheduleResult fcfsResult = fcfsScheduler.scheduleResult(jobs);
+        ScheduleResult paperResult = basePaperGA.scheduleResult(jobs);
+        ScheduleResult enhancedResult = enhancedGA.scheduleResult(jobs);
         
         // Create comparison metrics
         List<ComparisonMetric> metrics = Arrays.asList(
@@ -64,7 +64,8 @@ public class ComparisonService {
             new ComparisonMetric("Utilization (%)", 
                 fcfsResult.getUtilization(), 
                 DatasetLoader.getPaperResult("utilization"),
-                enhancedResult.getUtilization())
+                enhancedResult.getUtilization(),
+                true)
         );
         
         comparison.put("metrics", metrics);
@@ -81,7 +82,7 @@ public class ComparisonService {
         Map<String, Object> comparison = new HashMap<>();
         
         List<Job> jobs = datasetLoader.loadLA01Dataset();
-        ScheduleResult enhancedResult = enhancedGA.schedule(jobs);
+        ScheduleResult enhancedResult = enhancedGA.scheduleResult(jobs);
         
         List<Map<String, Object>> metrics = new ArrayList<>();
         
@@ -105,18 +106,19 @@ public class ComparisonService {
         };
         
         for (int i = 0; i < metricNames.length; i++) {
+            double paperVal = DatasetLoader.getPaperResult(metricKeys[i]);
             Map<String, Object> metric = new HashMap<>();
             metric.put("name", metricNames[i]);
-            metric.put("paper", DatasetLoader.getPaperResult(metricKeys[i]));
+            metric.put("paper", paperVal);
             metric.put("our", ourValues[i]);
             
-            double improvement;
-            if (i == 5) { // Utilization - higher is better
-                improvement = ((ourValues[i] - DatasetLoader.getPaperResult(metricKeys[i])) 
-                              / DatasetLoader.getPaperResult(metricKeys[i])) * 100;
-            } else {
-                improvement = ((DatasetLoader.getPaperResult(metricKeys[i]) - ourValues[i]) 
-                              / DatasetLoader.getPaperResult(metricKeys[i])) * 100;
+            double improvement = 0.0;
+            if (paperVal != 0.0) {
+                if (i == 5) { // Utilization - higher is better
+                    improvement = ((ourValues[i] - paperVal) / paperVal) * 100.0;
+                } else {
+                    improvement = ((paperVal - ourValues[i]) / paperVal) * 100.0;
+                }
             }
             metric.put("improvement", improvement);
             

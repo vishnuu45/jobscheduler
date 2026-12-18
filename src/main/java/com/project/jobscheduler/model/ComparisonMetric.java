@@ -8,11 +8,21 @@ public class ComparisonMetric {
     private double improvement;
     
     public ComparisonMetric(String name, double fcfsValue, double paperGaValue, double enhancedGaValue) {
+        this(name, fcfsValue, paperGaValue, enhancedGaValue, false);
+    }
+
+    public ComparisonMetric(String name, double fcfsValue, double paperGaValue, double enhancedGaValue, boolean higherIsBetter) {
         this.name = name;
         this.fcfsValue = fcfsValue;
         this.paperGaValue = paperGaValue;
         this.enhancedGaValue = enhancedGaValue;
-        this.improvement = ((paperGaValue - enhancedGaValue) / paperGaValue) * 100;
+        if (paperGaValue != 0.0) {
+            this.improvement = higherIsBetter
+                ? ((enhancedGaValue - paperGaValue) / paperGaValue) * 100.0
+                : ((paperGaValue - enhancedGaValue) / paperGaValue) * 100.0;
+        } else {
+            this.improvement = 0.0;
+        }
     }
     
     // Getters and Setters

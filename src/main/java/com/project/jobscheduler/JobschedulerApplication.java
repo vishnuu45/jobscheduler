@@ -1,14 +1,20 @@
 package com.project.jobscheduler;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 
 @SpringBootApplication
 public class JobschedulerApplication {
+
+    private static final Logger logger = LoggerFactory.getLogger(JobschedulerApplication.class);
+
     public static void main(String[] args) {
-        SpringApplication.run(JobschedulerApplication.class, args);
-        System.out.println("\n🚀 Job Scheduler Application Started!");
-        System.out.println("📊 Open: http://localhost:8080");
-        System.out.println("📚 Base Paper: Kumar et al. (2023) - Journal of Intelligent Manufacturing\n");
+        ConfigurableApplicationContext context = SpringApplication.run(JobschedulerApplication.class, args);
+        String port = context.getEnvironment().getProperty("local.server.port",
+                context.getEnvironment().getProperty("server.port", "10000"));
+        logger.info("Job Scheduler Application started on port {}", port);
     }
 }

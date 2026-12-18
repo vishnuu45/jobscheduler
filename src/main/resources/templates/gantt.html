@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gantt Chart - Job Scheduler</title>
-    <link rel="stylesheet" href="/webjars/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -35,9 +35,9 @@
                                 left=${start * 5},
                                 width=${duration * 5},
                                 colors=${ {'bg-primary', 'bg-success', 'bg-info', 'bg-warning', 'bg-danger', 'bg-secondary'} },
-                                colorIndex=${item.job.charAt(4) - 1}">
+                                colorIndex=${iterStat.index}">
                             <div class="gantt-bar mb-2"
-                                 th:classappend="${colors[colorIndex % colors.length]}"
+                                 th:classappend="${colors[colorIndex % colors.size()]}"
                                  style="position: relative; height: 40px; margin-left: 5px; border-radius: 5px;"
                                  th:styleappend="'left: ' + ${left} + 'px; width: ' + ${width} + 'px;'">
                                 <span class="text-white p-1" 
@@ -105,6 +105,6 @@
     </style>
     
     <script src="/webjars/jquery/3.7.1/jquery.min.js"></script>
-    <script src="/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

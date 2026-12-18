@@ -9,10 +9,15 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 import com.project.jobscheduler.model.Job;
+import com.project.jobscheduler.model.ScheduleResult;
 
 @Service
 public class BasePaperGA {
-    
+
+    public ScheduleResult scheduleResult(List<Job> jobs) {
+        return ScheduleResult.fromMap("Base Paper GA", schedule(jobs));
+    }
+
     public Map<String, Object> schedule(List<Job> jobs) {
         Map<String, Object> result = new HashMap<>();
         List<Map<String, Object>> ganttData = new ArrayList<>();
